@@ -17,31 +17,36 @@ featuredImageCreditUrl: "https://unsplash.com/@egorkomarov"
 summary: "Providing solutions to two bugs with responsive images that could create visual as well as functional havoc."
 ---
 
-In early 2025 I noticed an odd behavior with how responsive images were rendering. This was a Drupal 10.4 site and the configuration I set was being ignored causing images to render smaller than expected.
+In early 2025 I noticed an odd behavior with how responsive images were rendering in my Drupal site. This was a Drupal 10.4 site and the configuration I set was being ignored causing images to render smaller than expected.
 
-I am not an expert about responsive images, but I have been working with them for many years. I have conducted training workshops and talks about them and have even written a 7-part blog series about responsive images. My point is, in all these years, I had never encountered this issue.
+I have worked with responsive images for many years and have written a 7-part blog series about them, but this seemed like a new issue to me.
 
-**Info**: The issues described in this post do not affect the `<picture>` element. They are only present when using the `srcset` & `sizes` attributes of the `<img>` tag.{.callout}
+**Note**: The issues described in this post do not affect the `<picture>` element. They are only present when using the `srcset` & `sizes` attributes of the `<img>` tag.{.callout}
 
-After some debuggin and testing, I noticed the image rendering issue was directly related to the fallback image style used in the responsive images UI. Drupal by default sets the images's `width` and `height` attributes with that of the fallback image style. Unfortunately the result is nothing short of "wrong". See below.
+After some debuggin and testing, I noticed the image rendering issue was directly related to the fallback image style used in the responsive images UI. Without too much details, the purpose of the fallback image is to be used in the event the browser does not support responsive images. As of the date of this post, the browser support for `srcset`, `sizes`, and `<picture>` is at 97%, which pretty much means it is no longer an issue in most cases.
+
+The **responsive_image** module in Drupal started explicitly adding width and height attributes to the `<img>` tag from the fallback image's dimensions. This was a fix for an issue in Drupal core 10.1.x-dev, which was closed (fixed) on August 9, 2023.
 
 ![Comparison screenshot of small rendered image and large loaded image](/images/blog-images/fallback.webp){.body-image}
 
 Rendering image at 325 x 217px (fallback image dimensions), but loading the image at 2600 x 1733px.{.caption}
 
+NOTE FOR LATER:
+Originally, the img tag was printed without the width and height attributes, which is not only an accessibility issue, but a **Cumulative Layout Shift** issue.
+
+ORIGINAL ISSUE: https://www.drupal.org/project/drupal/issues/3359421
+
 Additional research led me to [this Drupal.org issue](https://www.drupal.org/node/3377420){target="_blank" rel="noopener noreferrer} which seems to be where things may have changed and resulted on the bug above. After reading through the comments in the issue page [other issues](https://www.drupal.org/project/drupal/issues/3359421){target="_blank" rel="noopener noreferrer} are referenced which are even older than `#3377420`, and go back to Drupal 10.1. On either case, I see the main reason for the new changes was to address a well-known issue when loading images, **Cumulative Layout Shift**.
 
 ## Cumulative Layout Shift
 
-Cumulative Layout Shift, or CLS[^1], has been a problem for many years when rendering images or other media content. CLS refers to the shifting of layouts or content as pages with images load. If your Drupal site is rendering images small and then "jumping" to full size, your real-world users are experiencing layout shifts. This is not only a bad user experience for your visitors, but it also affects accessibility and SEO[^2] ranking.
+Cumulative Layout Shift, or CLS[^1], has been a problem for many years when rendering images or other media content. CLS refers to the shifting of layouts or content as pages with images or other media content load. If your Drupal site is rendering images small and then "jumping" to full size, your real-world users are experiencing layout shifts. This is not only a bad user experience for your visitors, but it also affects accessibility and SEO[^2] ranking.
 
-While addressing CLS should be a priority, I don't think forcing the fallback image's dimensions into the rendered image is the way to go about it. I don't have the answer to this problem but there are ways to improve the user experience by reducing CLS. See the "Additional Resources" at the end of this post.
+While addressing CLS should be a priority, I don't think forcing the fallback image's dimensions into the rendered image is the way to go about it. I don't have the solution to this problem but I am hopeful in the Drupal community.
 
-As I mentioned earlier, If you use the `<picture>` element, there is no issue with the fallback image because `<picture>` allows us to instruct the browser which image to use for each breakpoint and by doing so we provide the browser with the image's width which it's all it needs to properly calculate the image's aspect ratio to avoid CLS.
+## The patch - a workaround
 
-## The patch
-
-The clue for me was the original drupal issue where the functionality to use the fallback image's width and height was set. My solution in the way of a patch was to revert those changes and go back to the original state.
+The original issue I referenced above gave me many clues to this issue. clue for me was the original drupal issue where the functionality to use the fallback image's width and height was set. My solution in the way of a patch was to revert those changes and go back to the original state.
 
 I created [issue:3516726](https://www.drupal.org/project/drupal/issues/3516726){target="_blank" rel="noopener noreferrer} where I added a patch with corresponding tests.
 
