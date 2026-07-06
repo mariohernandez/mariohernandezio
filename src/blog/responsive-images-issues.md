@@ -19,7 +19,7 @@ summary: "Making sense of two bugs with responsive images that could create visu
 
 In early 2025 I noticed an odd behavior with how responsive images were rendering in my Drupal site. This was a Drupal 10.4 site and the configuration I set was being ignored causing images to render smaller than expected.
 
-I have worked with responsive images for many years and have written a 7-part blog series about them, and have never ran into this issue until now.
+I have worked with responsive images for many years and have written a 7-part blog series about them, and have never run into this issue until now.
 
 **Note**: The issues described in this post do not affect the `<picture>` element. They are only present when using the `srcset` & `sizes` attributes of the `<img>` tag.{.callout}
 
@@ -31,7 +31,7 @@ The **responsive_image** core module in Drupal started explicitly adding width a
 
 Rendering image at 325 x 217px (fallback image dimensions), but the loaded image is 2600 x 1733px.{.caption}
 
-Additional research led me to [this Drupal.org issue](https://www.drupal.org/node/3377420){target="_blank" rel="noopener noreferrer"} which seems to be where things may have changed and resulted on the bug I was experiencing. After reading through the comments in the issue page [other issues](https://www.drupal.org/project/drupal/issues/3359421){target="_blank" rel="noopener noreferrer"} are referenced which are even older than `#3377420`, and go back to Drupal 10.1. On either case, I see the main reason for the new changes was to address a well-known issue when loading images, [Cumulative Layout Shift](https://web.dev/articles/cls){target="_blank" rel="noopener noreferrer"}.
+Additional research led me to [this Drupal.org issue](https://www.drupal.org/node/3377420){target="_blank" rel="noopener noreferrer"} which seems to be where things may have changed and resulted in the bug I was experiencing. After reading through the comments in the issue page, [other issues](https://www.drupal.org/project/drupal/issues/3359421){target="_blank" rel="noopener noreferrer"} are referenced which are even older than `#3377420`, and go back to Drupal 10.1. In either case, I see the main reason for the new changes was to address a well-known issue when loading images, [Cumulative Layout Shift](https://web.dev/articles/cls){target="_blank" rel="noopener noreferrer"}.
 
 ## Cumulative Layout Shift
 
@@ -41,15 +41,13 @@ While addressing CLS should be a priority, I don't think forcing the fallback im
 
 ## The patch - a workaround
 
-The original issue I referenced above gave me many clues to this bug. a critical clue for me was the original drupal issue where the functionality to use the fallback image's width and height was set. My solution in the way of a patch was to revert those changes and go back to the original state.
+The original issue I referenced above gave me many clues to this bug. A critical clue for me was the original drupal issue where the functionality to use the fallback image's width and height was set. My solution in the way of a patch was to revert those changes and go back to the original state.
 
-I created [issue:3516726](https://www.drupal.org/project/drupal/issues/3516726){target="_blank" rel="noopener noreferrer"} where I added a patch with corresponding tests.
+I created [Issue:3516726](https://www.drupal.org/project/drupal/issues/3516726){target="_blank" rel="noopener noreferrer"} where I added a patch with corresponding tests.
 
-The patch removes the logic that was forcing the fallback image's width and height into the rendered image thus letting the multiple sources/image style candidates be the criteria for the rendered image's dimensions, however, the core problem is not a Drupal problem, is about server-side and client-side processing of images.
+The patch removes the logic that was forcing the fallback image's width and height into the rendered image thus letting the multiple sources/image style candidates be the criteria for the rendered image's dimensions, however, the core problem is not a Drupal problem, is a timing issue between the server and client when network requests for image information are triggered by the browser.
 
 Whether you use Drupal or any other software stack, the core source for the images issue is **data orchestration** between the server and the browser. The server has the raw data (the image file), but the browser cannot access it when it needs it most (during initial page parsing).
-
-A fundamental gap is born from the time delay between parsing text and downloading binaries.
 
 * **The Browser's Goal**: The browser reads the HTML document line by line. It wants to calculate the page layout immediately so it can show text to the user as fast as possible.
 * **The Reality**: When the browser encounters an image tag, it only sees a string URL (e.g., src="photo.jpg"). It cannot instantly know what that binary file looks like.
@@ -57,7 +55,7 @@ A fundamental gap is born from the time delay between parsing text and downloadi
 
 ### ... Another bug?
 
-Would you believe it that after fixing the fallback image issue, I ran across  a second related bug? The second issue is very similar to the first one in that images render at a different size than expected. However, the cause of this issue is different; this time Drupal uses the dimensions of the last image style in the responsive image styles UI. The outcome is the same as the first issue because if the dimensions of the last image style are too small then the image would render much smaller than the expected size.
+Would you believe it that after fixing the fallback image issue, I ran across  a second related bug? The second issue is very similar to the first one in that images render at a different size than expected. However, the cause of this issue is different; this time Drupal uses the dimensions of the last image style in the responsive image styles UI. The outcome is the same as the first issue because if the dimensions of the last image style are too small, the image renders smaller than the expected size.
 
 Take the example below: Say I want the image to be rendered at about 1040px when the viewport width reaches 1040px. Since the last image style in my configuration is only 500x500px, that's how big my image will be rendered because the width and height of my image will have 500 as their values.
 
@@ -77,13 +75,13 @@ Just like before, I filed [Issue:3523451](https://www.drupal.org/project/drupal/
 1. Try the patches in this post and see how things work for you
 1. Look into the `sizes="auto"` technique discussed in the remaining of this post.
 
-Understanding the server/client relation and why images rendering is still an issue, will allow you to proactively plan for a "solution" that works for your projects. Looking back, I don't need either of the patches I wrote because they are both doing the same thing Drupal core is already doing, assigning an arbitrary width and height to images in an effort to address CLS.
+Understanding the server/client relation and why image rendering is still an issue will allow you to proactively plan for a "solution" that works for your projects. Looking back, I don't need either of the patches I wrote because they are both doing the same thing Drupal core is already doing, assigning an arbitrary width and height to images in an effort to address CLS.
 
-Knowing this, gives you a better context to determine an approach that might work good enough for your project based on its requirements. In my case, if I don't use either of the patches, I know I need to set my fallback images to a size that would satisfy the most common image rendering use cases in my project.
+Knowing this gives you a better context to determine an approach that might work well for your project based on its requirements. In my case, if I don't use either of the patches, I know I need to set my fallback images to a size that would satisfy the most common image rendering use cases in my project.
 
 ## The promise
 
-In theory, the `srcset` and `sizes` attributes for the `<img>` tag were supposed to address all images problems, but as you may have learned in this post, they don't. However, they are still critical pieces of the equation and we need them because they offer many benefits.
+In theory, the `srcset` and `sizes` attributes for the `<img>` tag were supposed to address all image problems, but as you may have learned in this post, they don't. However, they are still critical pieces of the equation and we need them because they offer many benefits.
 
 A new and promising technique has evolved which I am really excited about. Before jumping into it, let's take a look at the current configuration of a typical image tag using `srcset` and `sizes`:
 
@@ -97,11 +95,11 @@ A new and promising technique has evolved which I am really excited about. Befor
 
 Notice the `srcset` attribute contains multiple image options/sources to satisfy any use case in this example. Also notice how each source includes a width (**w**) descriptor: `300w`, `800w`, etc. The **w** descriptor's job is to inform the browser how wide each image is. This is extremely important information for the browser.
 
-The other also important piece of information for the browser is the `sizes` attribute. The value of `sizes` can be as simple as `100vw` which means 100% the viewport width, full width, or a more complex formula using a media query as shown in our example above to query the width of the viewport and conditionally serve the right image for the job.
+Also important is the `sizes` attribute. The value of `sizes` can be as simple as `100vw` which means 100% the viewport width, full width, or a more complex formula using a media query as shown in our example above to query the width of the viewport and conditionally serve the right image for the job.
 
 ## The Auto value in sizes
 
-The following technique is a new attempt to addressing the gap between the server/client requests when rendering images. It is probably the most promising technique I've seen in years and several articles about it have been recently published including one from [Matt Marquis](https://piccalil.li/author/mat-marquis/){target="_blank" rel="noopener noreferrer"}, one of the funding members of the [Responsive Images Community Group](https://piccalil.li/blog/the-end-of-responsive-images/){target="_blank" rel="noopener noreferrer"} or RICG[^3]. I have been following and learning from Matt since the days when he first [introduced the picture element](https://alistapart.com/blog/post/bringing-responsive-images-to-browsers/){target="_blank" rel="noopener noreferrer"}, a ground-breaking development to manage responsive images.
+The following technique is a new attempt at addressing the gap between the server/client requests when rendering images. It is probably the most promising technique I've seen in years and several articles about it have been recently published including one from [Matt Marquis](https://piccalil.li/author/mat-marquis/){target="_blank" rel="noopener noreferrer"}, one of the founding members of the [Responsive Images Community Group](https://piccalil.li/blog/the-end-of-responsive-images/){target="_blank" rel="noopener noreferrer"} or RICG[^3]. I have been following and learning from Matt since the days when he first [introduced the picture element](https://alistapart.com/blog/post/bringing-responsive-images-to-browsers/){target="_blank" rel="noopener noreferrer"}, a ground-breaking development to manage responsive images.
 
 Rather than repeating what Matt so perfectly has explained, I'd encourage you to read his article along with others I've shared in the resources section at the end of this post, for a complete description of the `sizes="auto"` approach.
 
@@ -115,8 +113,8 @@ As a teaser, I have updated the previous code snippet by including the `auto` va
   alt="A description of the image">
 ```
 
-As Matt Marquis perfectly puts it regarding the server/client letancy issue:
->the central issue with srcset/sizes was one of timing..."
+As Matt Marquis perfectly puts it regarding the server/client latency issue:
+>the central issue with srcset/sizes was one of timing...
 
 and he continues by explaining why previous attempts to address this issue were put in place:
 >...a browser makes decisions about image requests long before it has any information about the page’s layout, so we had to provide it with that layout information.
