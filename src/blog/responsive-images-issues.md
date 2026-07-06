@@ -80,9 +80,9 @@ Understanding the server/client relation and why images rendering is still an is
 
 Knowing this, gives you a better context to determine an approach that might work good enough for your project based on its requirements. In my case, if I don't use either of the patches, I know I need to set my fallback images to a size that would satisfy the most common image rendering case for any given image.
 
-## The promise 🤞
+## The promise
 
-In theory, the `srcset` and `sizes` attributes for the `<img>` tag were supposed to address all images problems, but as you may have learned in this post, they don't. However, they are still critical pieces of the equation and need them because they offer many advantages.
+In theory, the `srcset` and `sizes` attributes for the `<img>` tag were supposed to address all images problems, but as you may have learned in this post, they don't. However, they are still critical pieces of the equation and we need them because they offer many benefits.
 
 A new and promising technique has evolved which I am really excited about. Before jumping into it, let's take a look at the current configuration of a typical image tag using `srcset` and `sizes`:
 
@@ -94,17 +94,17 @@ A new and promising technique has evolved which I am really excited about. Befor
   alt="A description of the image">
 ```
 
-Notice the `srcset` attribute contains multiple image options/sources to satisfy any use case in this example. Also notice how each source includes a width descriptor like `300w`, `800w`, etc. The **w** descriptor's job is to inform the browser how wide each image is.
+Notice the `srcset` attribute contains multiple image options/sources to satisfy any use case in this example. Also notice how each source includes a width (**w**) descriptor: `300w`, `800w`, etc. The **w** descriptor's job is to inform the browser how wide each image is. This is extremely important information for the browser.
 
-The next important piece to the puzzle is the `sizes` attribute. The value of `sizes` can be as simple as `100vw` which means, regardless of the breakpoint, the image should always render at 100% the viewport width (full width). However in our example, we are including a basic media query based on the width of the viewport: If the viewport is 1200px or wider, the image should render at 1200px, if it's 760px or wider, the image should render at 800px, otherwise, anything smaller (i.e. mobile devices), should be 100% or full width.
+The other also important piece of information for the browser is the `sizes` attribute. The value of `sizes` can be as simple as `100vw` which means 100% the viewport width, full width, or a more complex formula using a media query as shown in our example above to query the width of the viewport and conditionally serve the right image for the job.
 
 ## The Auto value in sizes
 
-The following technique is a new attempt to addressing the gap between the server/client when rendering images. It is probably the most promising technique I've seen in years and several articles about it have been published in the last few months including one from [Matt Marquis](https://piccalil.li/author/mat-marquis/){target="_blank" rel="noopener noreferrer"}, one of the funding members of the [Responsive Images Community Group](https://piccalil.li/blog/the-end-of-responsive-images/){target="_blank" rel="noopener noreferrer"} or RICG[^3], which describes this approach in detail in his April 23, 2026 announcement article.
+The following technique is a new attempt to addressing the gap between the server/client requests when rendering images. It is probably the most promising technique I've seen in years and several articles about it have been recently published including one from [Matt Marquis](https://piccalil.li/author/mat-marquis/){target="_blank" rel="noopener noreferrer"}, one of the funding members of the [Responsive Images Community Group](https://piccalil.li/blog/the-end-of-responsive-images/){target="_blank" rel="noopener noreferrer"} or RICG[^3]. I have been following and learning from Matt since the days when he first [introduced the picture element](https://alistapart.com/blog/post/bringing-responsive-images-to-browsers/){target="_blank" rel="noopener noreferrer"}, a ground-breaking development to manage responsive images.
 
-Rather than repeating what Matt so perfectly has explained, I'd encourage you to read his article along with others in the resources section of this post, for a complete description and explanation of the `sizes="auto"` approach.
+Rather than repeating what Matt so perfectly has explained, I'd encourage you to read his article along with others I've shared in the resources section at the end of this post, for a complete description of the `sizes="auto"` approach.
 
-As a teaser to this approach, I have updated the previous code snippet to include the auto value to give you an idea of how simple yet powerful this technique is.
+As a teaser, I have updated the previous code snippet by including the `auto` value to the `sizes` attribute along with the previous value as a fallback. Take a look:
 
 ```php
 <img
@@ -113,6 +113,16 @@ As a teaser to this approach, I have updated the previous code snippet to includ
   src="image-medium.jpg"
   alt="A description of the image">
 ```
+
+As Matt Marquis perfectly puts it regarding the server/client letancy issue:
+>the central issue with srcset/sizes was one of timing..."
+
+and he continues by explaining why previous attempts to address this issue were put in place:
+>...a browser makes decisions about image requests long before it has any information about the page’s layout, so we had to provide it with that layout information.
+
+To be clear, although this is still the default behavior: If your markup includes an `<img>` tag, it will trigger a request long before any page layout information can be known - that is, unless the image uses the `loading="lazy"` attribute, a well-known standard for any image that appears outside of the user's viewport at the time the page first loads.
+
+By using `loading="lazy"`, the image is now requested at the point the user interacts with it (user scrolls to display the image within the viewport), long after the browser has all the information it needs about the sizes of the rendered image thereby ensuring it meets the layout requirements and avoiding CLS.
 
 ### In closing
 
