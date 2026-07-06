@@ -1,5 +1,5 @@
 ---
-date: "2026-03-10"
+date: "2026-07-06"
 title: "Two Drupal core issues in responsive images you may be experiencing and not know it"
 subtitle: "Explaining and patching two issues in Drupal core that could afect how your responsive images render."
 slug: responsive-images-core-issues
@@ -14,7 +14,7 @@ featuredImageAlt: "Hand under low light holding tablet displaying unsplash image
 imageThumb: "/images/thumbs/holding-tablet-thumb.webp"
 featuredImageCredit: "Egor Komarov"
 featuredImageCreditUrl: "https://unsplash.com/@egorkomarov"
-summary: "Providing solutions to two bugs with responsive images that could create visual as well as functional havoc."
+summary: "Making sense of two bugs with responsive images that could create visual and functional havoc in your Drupal site."
 ---
 
 In early 2025 I noticed an odd behavior with how responsive images were rendering in my Drupal site. This was a Drupal 10.4 site and the configuration I set was being ignored causing images to render smaller than expected.

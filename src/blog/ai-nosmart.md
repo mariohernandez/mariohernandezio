@@ -5,7 +5,7 @@ subtitle: "Do you feel confident to push back on AI's proposed coding solutions?
 slug: dont-let-ai-have-the-last-word
 tags: ['ai', 'coding']
 draft: false
-featured: true
+featured: false
 featuredImage: "/images/heroes/ai-bot.webp"
 featuredImageAlt: "A teacher pointing at a chalkboard that reads 'Hello, world' while a robot student raises its hand to ask a question."
 imageThumb: "/images/thumbs/ai-bot-thumb.webp"
