@@ -75,10 +75,11 @@ Just like before, I filed [Issue:3523451](https://www.drupal.org/project/drupal/
 1. Organize image styles in the right order
 1. Use the `<picture>` element
 1. Try the patches in this post and see how things work for you
+1. Look into the `sizes="auto"` technique discussed in the remaining of this post.
 
 Understanding the server/client relation and why images rendering is still an issue, will allow you to proactively plan for a "solution" that works for your projects. Looking back, I don't need either of the patches I wrote because they are both doing the same thing Drupal core is already doing, assigning an arbitrary width and height to images in an effort to address CLS.
 
-Knowing this, gives you a better context to determine an approach that might work good enough for your project based on its requirements. In my case, if I don't use either of the patches, I know I need to set my fallback images to a size that would satisfy the most common image rendering case for any given image.
+Knowing this, gives you a better context to determine an approach that might work good enough for your project based on its requirements. In my case, if I don't use either of the patches, I know I need to set my fallback images to a size that would satisfy the most common image rendering use cases in my project.
 
 ## The promise
 
