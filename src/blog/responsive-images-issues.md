@@ -129,7 +129,7 @@ To be clear, although this is still the default behavior: If your markup include
 
 By using `loading="lazy"`, the image is now requested at the point the user interacts with it (user scrolls to display the image within the viewport), long after the browser has all the information it needs about the sizes of the rendered image thereby ensuring it meets the layout requirements and avoiding CLS.
 
-You can use `sizes="auto"` now as shown in the previous snippet and browsers that support it will use it, while browsers that don't yet support it will ignore it and use the traditional media query shown in the snippet. Win win 🙌
+You can use `sizes="auto"` now as shown in the previous snippet and browsers that support it will use it, while browsers that don't yet support it will ignore it and use the traditional media query shown in the snippet. Win-win 🙌
 
 ### In closing
 
