@@ -1,7 +1,7 @@
 ---
 date: "2026-07-06"
 title: "Two Drupal core issues in responsive images you may be experiencing and not know it"
-subtitle: "Explaining and patching two issues in Drupal core that could afect how your responsive images render."
+subtitle: "Explaining and patching two issues in Drupal core that could affect how your responsive images render."
 slug: responsive-images-core-issues
 series:
   slug: "responsive-images"
@@ -23,7 +23,7 @@ I have worked with responsive images for many years and have written a 7-part bl
 
 **Note**: The issues described in this post do not affect the `<picture>` element. They are only present when using the `srcset` & `sizes` attributes of the `<img>` tag.{.callout}
 
-After some debuggin and testing, I noticed the image rendering issue was directly related to the fallback image style used in the responsive images UI. The original purpose of the fallback image is to be used in the event the browser does not support responsive images. As of the date of this post, the browser support for `srcset`, `sizes`, and `<picture>` is at about 97%, which pretty much means it is no longer an issue in almost all cases.
+After some debugging and testing, I noticed the image rendering issue was directly related to the fallback image style used in the responsive images UI. The original purpose of the fallback image is to be used in the event the browser does not support responsive images. As of the date of this post, the browser support for `srcset`, `sizes`, and `<picture>` is at about 97%, which pretty much means it is no longer an issue in almost all cases.
 
 The **responsive_image** core module in Drupal started explicitly adding width and height attributes to the `<img>` tag from the fallback image's dimensions. This was a fix for an issue in Drupal core 10.1.x-dev, which was closed (fixed) on August 9, 2023.
 
@@ -57,7 +57,7 @@ A fundamental gap is born from the time delay between parsing text and downloadi
 
 ### ... Another bug?
 
-Would you believe it that after fixing the fallback image issue, I ran across  a second related bug? The second issue is very similar to the first one in that images render at different size of expected. However, the cause of this issue is different; this time Drupal uses the dimensions of the last image style in the responsive image styles UI. The outcome is the same as the first issue because if the dimensions of the last image style are too small then the image would render much smaller than the expected size.
+Would you believe it that after fixing the fallback image issue, I ran across  a second related bug? The second issue is very similar to the first one in that images render at a different size than expected. However, the cause of this issue is different; this time Drupal uses the dimensions of the last image style in the responsive image styles UI. The outcome is the same as the first issue because if the dimensions of the last image style are too small then the image would render much smaller than the expected size.
 
 Take the example below: Say I want the image to be rendered at about 1040px when the viewport width reaches 1040px. Since the last image style in my configuration is only 500x500px, that's how big my image will be rendered because the width and height of my image will have 500 as their values.
 
