@@ -8,7 +8,7 @@ series:
   order: 8
 tags: ['responsive images', 'drupal']
 draft: false
-featured: true
+featured: false
 featuredImage: "/images/heroes/holding-tablet.webp"
 featuredImageAlt: "Hand under low light holding tablet displaying unsplash images"
 imageThumb: "/images/thumbs/holding-tablet-thumb.webp"

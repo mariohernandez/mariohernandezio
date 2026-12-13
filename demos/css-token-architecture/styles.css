@@ -1,0 +1,703 @@
+/* ==========================================================================
+   Multi-brand theming with native CSS: the end product
+   --------------------------------------------------------------------------
+   One CSS file, split into the sections the series builds one at a time:
+
+     1. tokens/primitives.css   Raw values with no meaning
+     2. tokens/canonical.css    Each brand's palette on one shared scale
+     3. tokens/semantic.css     The job a value does (brand-a, light context)
+     4. themes/brands.css       The brand switch: [data-theme] on <html>
+     5. themes/contexts.css     The context switch: .theme--dark/.theme--light
+     6. components/*.css        Components read --theme-* (and fixed --color-*)
+     7. demo.css                Page layout and the demo controls
+
+   The rule: each tier reads only from the tier directly above it.
+   No build step. The pipeline is the cascade.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. tokens/primitives.css
+   Raw values. Only the canonical tier reads these.
+   ========================================================================== */
+
+:where(:root) {
+  /* Blue + gold (brand-a) */
+  --blue-50: #daebfe;
+  --blue-200: #8bb8e8;
+  --blue-500: #2774ae;
+  --blue-700: #005587;
+  --blue-900: #003b5c;
+  --gold-50: #fff8db;
+  --gold-200: #ffe57f;
+  --gold-500: #ffd100;
+  --gold-700: #ffb81c;
+
+  /* Emerald + coral (brand-b) */
+  --emerald-50: #e7f5ec;
+  --emerald-200: #9fd4b5;
+  --emerald-500: #157a3e;
+  --emerald-900: #0b3d22;
+  --coral-50: #fff0eb;
+  --coral-200: #ffc2ad;
+  --coral-500: #ff8a65;
+  --coral-700: #d9531e;
+
+  /* Plum + teal (brand-c) */
+  --plum-50: #f4ecf8;
+  --plum-200: #c9a6dc;
+  --plum-500: #7b3fa0;
+  --plum-900: #34154a;
+  --teal-50: #e0f5f3;
+  --teal-200: #8fd9d3;
+  --teal-500: #12a39a;
+  --teal-700: #0b7a73;
+
+  /* Shared neutrals */
+  --white: #fff;
+  --gray-50: #f5f7fa;
+  --gray-200: #d5dbe3;
+  --gray-600: #56606e;
+  --gray-900: #1c232d;
+
+  /* Status (never themed) */
+  --green-50: #e8f5ec;
+  --green-700: #1d6b38;
+  --red-50: #fef0ef;
+  --red-700: #b42318;
+}
+
+/* ==========================================================================
+   2. tokens/canonical.css
+   brand-a's palette on the shared scale: subtle, soft, base, strong.
+   These are the defaults, so a page with no data-theme is brand-a.
+   Hex fallbacks let components read this tier safely.
+   ========================================================================== */
+
+:where(:root) {
+  --color-primary-subtle: var(--blue-50, #daebfe);
+  --color-primary-soft: var(--blue-200, #8bb8e8);
+  --color-primary-base: var(--blue-500, #2774ae);
+  --color-primary-strong: var(--blue-900, #003b5c);
+
+  --color-secondary-subtle: var(--gold-50, #fff8db);
+  --color-secondary-soft: var(--gold-200, #ffe57f);
+  --color-secondary-base: var(--gold-500, #ffd100);
+  --color-secondary-strong: var(--gold-700, #ffb81c);
+
+  --color-neutral-subtle: var(--gray-50, #f5f7fa);
+  --color-neutral-soft: var(--gray-200, #d5dbe3);
+  --color-neutral-base: var(--gray-600, #56606e);
+  --color-neutral-strong: var(--gray-900, #1c232d);
+
+  --color-white: var(--white, #fff);
+
+  /* Values that must never move, whatever the brand or context */
+  --color-success-subtle: var(--green-50, #e8f5ec);
+  --color-success-strong: var(--green-700, #1d6b38);
+  --color-error-subtle: var(--red-50, #fef0ef);
+  --color-error-strong: var(--red-700, #b42318);
+}
+
+/* ==========================================================================
+   3. tokens/semantic.css
+   Named by job, not appearance. These defaults describe a light context.
+   Components read this tier.
+   ========================================================================== */
+
+:where(:root) {
+  /* Surfaces and text */
+  --theme-surface: var(--color-white);
+  --theme-card-bg: var(--color-white);
+  --theme-text: var(--color-neutral-strong);
+  --theme-text-muted: var(--color-neutral-base);
+  --theme-heading: var(--color-primary-strong);
+  --theme-border: var(--color-neutral-soft);
+  --theme-link: var(--color-primary-base);
+  --theme-accent: var(--color-secondary-base);
+  --theme-focus-ring: var(--color-primary-base);
+
+  /* The brand's lead color: several components ask for it */
+  --theme-primary-lead: var(--color-primary-strong);
+
+  /* Buttons */
+  --theme-button-bg: var(--color-primary-base);
+  --theme-button-fg: var(--color-white);
+  --theme-button-bg-hover: var(--color-primary-strong);
+  --theme-button-alt-fg: var(--color-primary-base);
+  --theme-button-alt-bg-hover: var(--color-primary-subtle);
+
+  /* Tokens that point at other tokens */
+  --theme-card-border: var(--theme-border);
+  --theme-table-thead-bg: var(--theme-primary-lead);
+  --theme-table-thead-fg: var(--color-white);
+  --theme-table-stripe: var(--color-primary-subtle);
+  --theme-footer-bg: var(--theme-primary-lead);
+  --theme-footer-fg: var(--color-white);
+
+  /* Alert bar (not context dependent) */
+  --theme-alert-bg: var(--color-secondary-base);
+  --theme-alert-fg: var(--color-neutral-strong);
+}
+
+/* ==========================================================================
+   4. themes/brands.css
+   The brand switch. Each block re-points canonical tokens only.
+   :where() keeps specificity at zero, so source order decides.
+   ^= matches "brand-b" and also variants like "brand-b-intranet".
+   ========================================================================== */
+
+:where([data-theme^='brand-b']) {
+  --color-primary-subtle: var(--emerald-50, #e7f5ec);
+  --color-primary-soft: var(--emerald-200, #9fd4b5);
+  --color-primary-base: var(--emerald-500, #157a3e);
+  --color-primary-strong: var(--emerald-900, #0b3d22);
+
+  --color-secondary-subtle: var(--coral-50, #fff0eb);
+  --color-secondary-soft: var(--coral-200, #ffc2ad);
+  --color-secondary-base: var(--coral-500, #ff8a65);
+  --color-secondary-strong: var(--coral-700, #d9531e);
+}
+
+:where([data-theme^='brand-c']) {
+  --color-primary-subtle: var(--plum-50, #f4ecf8);
+  --color-primary-soft: var(--plum-200, #c9a6dc);
+  --color-primary-base: var(--plum-500, #7b3fa0);
+  --color-primary-strong: var(--plum-900, #34154a);
+
+  --color-secondary-subtle: var(--teal-50, #e0f5f3);
+  --color-secondary-soft: var(--teal-200, #8fd9d3);
+  --color-secondary-base: var(--teal-500, #12a39a);
+  --color-secondary-strong: var(--teal-700, #0b7a73);
+
+  /* A design choice, not a palette swap: brand-c's alert bar uses the
+     brand's lead color instead of its secondary. The only semantic
+     override in this file. */
+  --theme-alert-bg: var(--color-primary-strong);
+  --theme-alert-fg: var(--color-white);
+}
+
+/* ==========================================================================
+   5. themes/contexts.css
+   The context switch. Each block re-points semantic tokens for one region.
+   "Dark" means a dark region of the page, not the user's dark mode.
+   ========================================================================== */
+
+.theme--dark {
+  --theme-surface: var(--color-primary-strong);
+  --theme-card-bg: color-mix(in srgb, var(--color-primary-strong), white 8%);
+  --theme-text: var(--color-white);
+  --theme-text-muted: var(--color-primary-soft);
+  --theme-heading: var(--color-white);
+  --theme-border: color-mix(in srgb, var(--color-primary-soft), transparent 60%);
+  --theme-link: var(--color-secondary-base);
+  --theme-focus-ring: var(--color-white);
+  --theme-primary-lead: var(--color-primary-base);
+  --theme-button-bg: var(--color-secondary-base);
+  --theme-button-fg: var(--color-neutral-strong);
+  --theme-button-bg-hover: var(--color-secondary-soft);
+  --theme-button-alt-fg: var(--color-white);
+  --theme-button-alt-bg-hover: color-mix(
+    in srgb,
+    var(--color-white),
+    transparent 85%
+  );
+
+  color-scheme: dark;
+}
+
+/* Rule: whatever the dark scope re-points, the light island restores.
+   Miss one (say, the focus ring) and you get a white ring on a white card. */
+.theme--light {
+  --theme-surface: var(--color-white);
+  --theme-card-bg: var(--color-white);
+  --theme-text: var(--color-neutral-strong);
+  --theme-text-muted: var(--color-neutral-base);
+  --theme-heading: var(--color-primary-strong);
+  --theme-border: var(--color-neutral-soft);
+  --theme-link: var(--color-primary-base);
+  --theme-focus-ring: var(--color-primary-base);
+  --theme-primary-lead: var(--color-primary-strong);
+  --theme-button-bg: var(--color-primary-base);
+  --theme-button-fg: var(--color-white);
+  --theme-button-bg-hover: var(--color-primary-strong);
+  --theme-button-alt-fg: var(--color-primary-base);
+  --theme-button-alt-bg-hover: var(--color-primary-subtle);
+
+  color-scheme: light;
+}
+
+/* The inheritance gotcha: a custom property inherits its *resolved* value.
+   --theme-card-border was resolved on :root, so re-pointing --theme-border
+   in a scope does nothing to it. Tokens derived from other tokens are
+   restated in every scope so they resolve again there. */
+.theme--dark,
+.theme--light {
+  --theme-card-border: var(--theme-border);
+  --theme-table-thead-bg: var(--theme-primary-lead);
+  --theme-footer-bg: var(--theme-primary-lead);
+
+  /* Same gotcha for real properties: color inherits as a resolved value. */
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+/* ==========================================================================
+   6. components/*.css
+   Components read --theme-* for anything that follows brand or context,
+   and --color-* only for values that must never move.
+   ========================================================================== */
+
+/* components/button.css
+   Six slots. Defaults can follow other slots (border follows bg). */
+.btn {
+  --button-bg: var(--theme-button-bg);
+  --button-fg: var(--theme-button-fg);
+  --button-border: var(--button-bg);
+  --button-bg-hover: var(--theme-button-bg-hover);
+  --button-fg-hover: var(--button-fg);
+  --button-focus-ring: var(--theme-focus-ring);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.7em 1.3em;
+  border: 2px solid var(--button-border);
+  border-radius: 0.4rem;
+  background-color: var(--button-bg);
+  color: var(--button-fg);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background-color: var(--button-bg-hover);
+    border-color: var(--button-bg-hover);
+    color: var(--button-fg-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--button-focus-ring);
+    outline-offset: 3px;
+  }
+}
+
+/* A variant only re-points slots. */
+.btn--alt {
+  --button-bg: transparent;
+  --button-fg: var(--theme-button-alt-fg);
+  --button-border: currentColor;
+  --button-bg-hover: var(--theme-button-alt-bg-hover);
+
+  &:hover {
+    border-color: currentColor;
+  }
+}
+
+/* components/card.css */
+.card {
+  --card-bg: var(--theme-card-bg);
+  --card-border: var(--theme-card-border);
+  --card-accent: var(--theme-accent);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--card-border);
+  border-top: 6px solid var(--card-accent);
+  border-radius: 0.5rem;
+  background-color: var(--card-bg);
+
+  & h3 {
+    margin: 0;
+    color: var(--theme-heading);
+    font-size: 1.25rem;
+  }
+
+  & p {
+    margin: 0;
+    color: var(--theme-text-muted);
+  }
+
+  & .btn {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
+.card__eyebrow {
+  color: var(--theme-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* components/table.css */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  & caption {
+    margin-bottom: 0.75rem;
+    color: var(--theme-text-muted);
+    text-align: start;
+  }
+
+  & th,
+  & td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--theme-border);
+    text-align: start;
+  }
+
+  /* This is the only line a component author writes. */
+  & thead th {
+    background-color: var(--theme-table-thead-bg);
+    color: var(--theme-table-thead-fg);
+  }
+
+  & tbody tr:nth-child(even) {
+    background-color: var(--theme-table-stripe);
+  }
+}
+
+/* components/badge.css: status colors read the fixed tier on purpose. */
+.badge {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge--success {
+  background-color: var(--color-success-subtle);
+  color: var(--color-success-strong);
+}
+
+.badge--error {
+  background-color: var(--color-error-subtle);
+  color: var(--color-error-strong);
+}
+
+/* components/alert-bar.css */
+.alert-bar {
+  padding: 0.75rem 1.5rem;
+  background-color: var(--theme-alert-bg);
+  color: var(--theme-alert-fg);
+  text-align: center;
+
+  & p {
+    margin: 0;
+  }
+
+  & a {
+    color: inherit;
+    font-weight: 700;
+  }
+
+  & a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+/* components/footer.css */
+.site-footer {
+  padding: 2.5rem 1.5rem;
+  background-color: var(--theme-footer-bg);
+  color: var(--theme-footer-fg);
+
+  & a {
+    color: inherit;
+  }
+
+  & a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   7. demo.css
+   Page layout and the demo controls. Not part of the token system.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: var(--theme-heading);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+}
+
+h2 {
+  font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
+}
+
+a {
+  color: var(--theme-link);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.wrapper {
+  width: min(100% - 3rem, 68rem);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: 3.5rem;
+}
+
+.stack > * + * {
+  margin-top: 1.25rem;
+}
+
+.lede {
+  max-width: 60ch;
+  color: var(--theme-text-muted);
+  font-size: 1.15rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--theme-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--theme-border);
+
+  & .wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  & nav ul {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--theme-heading);
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.logo__mark {
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    135deg,
+    var(--theme-primary-lead) 50%,
+    var(--theme-accent) 50%
+  );
+}
+
+.footer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+
+  & p {
+    margin: 0;
+  }
+}
+
+/* The trace: one color, five hops */
+.trace__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: hop;
+
+  & li {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--theme-border);
+    border-radius: 0.4rem;
+    counter-increment: hop;
+
+    &::before {
+      content: counter(hop);
+      color: var(--theme-text-muted);
+      font-weight: 700;
+    }
+
+    /* The one hop the brand switch changes */
+    &.trace__switch {
+      border: 2px solid var(--theme-link);
+      background-color: var(--theme-table-stripe);
+    }
+  }
+
+  & code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.trace__tier {
+  color: var(--theme-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: end;
+}
+
+.trace__swatch {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.15em;
+  border: 1px solid var(--theme-border);
+  border-radius: 0.2em;
+  background-color: var(--color-primary-strong);
+}
+
+/* Demo controls: fixed neutral colors so they don't change with the theme */
+.demo-controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0.75rem 1.5rem;
+  background-color: #111;
+  color: #fff;
+  font-size: 0.875rem;
+  color-scheme: dark;
+
+  & fieldset {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  & legend {
+    float: left;
+    margin-inline-end: 0.75rem;
+    font-weight: 700;
+  }
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid #555;
+  border-radius: 999px;
+
+  & label {
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  & label:has(:checked) {
+    background-color: #fff;
+    color: #111;
+    font-weight: 600;
+  }
+
+  & label:has(:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  & input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
