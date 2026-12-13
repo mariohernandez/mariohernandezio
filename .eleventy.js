@@ -7,7 +7,6 @@
 // =============================================================================
 
 // Core Eleventy plugins
-const htmlmin = require("html-minifier-next");
 const { eleventyImageTransformPlugin } = require("@11ty/eleventy-img");
 const { rssPlugin } = require('@11ty/eleventy-plugin-rss');
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
@@ -196,10 +195,12 @@ module.exports = function(eleventyConfig) {
   // HTML minification transform.
   // ===========================================================================
   if (isProduction) {
-    eleventyConfig.addTransform("htmlmin", function(content, outputPath) {
+    eleventyConfig.addTransform("htmlmin", async function(content, outputPath) {
       // Only minify HTML output
       if (outputPath && outputPath.endsWith(".html")) {
-        let minified = htmlmin.minify(content, {
+        // html-minifier-next v9+ is ESM-only, so load it via dynamic import.
+        const { minify } = await import("html-minifier-next");
+        let minified = await minify(content, {
           useShortDoctype: true,
           removeComments: true,
           collapseWhitespace: true,
