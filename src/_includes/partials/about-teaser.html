@@ -7,7 +7,7 @@
       <h2 class="about-me__heading">{{ about.heading }}</h2>
     </header>
     <p class="about-me__bio">
-      {{ about.bio }}
+      {{ about.bio | mdInline | safe }}
     </p>
   </div>
 </section>

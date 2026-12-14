@@ -112,6 +112,9 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.setLibrary('md', markdownLib);
 
+  // Render inline markdown (e.g. front matter strings) without a wrapping <p>.
+  eleventyConfig.addFilter('mdInline', (str) => markdownLib.renderInline(str || ''));
+
   // ===========================================================================
   // PLUGINS
   // ===========================================================================
