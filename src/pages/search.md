@@ -1,6 +1,6 @@
 ---
 title: "Looking for somethin'?"
-body: "Let's start"
+body: "Tell me what"
 permalink: '/search/index.html'
 layout: 'layouts/search.html'
 ---
