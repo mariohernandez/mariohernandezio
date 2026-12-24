@@ -1,5 +1,6 @@
 <nav class="navigation" id="primary-navigation" aria-label="Primary">
   <ul class="navigation__items" role="list">
+    {# The last item is search, which is rendered in header.html. #}
     {% for item in navigation.items %}
       {% if not loop.last %}
         <li class="navigation__item">
@@ -8,15 +9,6 @@
             <span>
               {{ item.text }}
             </span>
-          </a>
-        </li>
-      {% else %}
-        <li class="navigation__item navigation__item--search">
-          <a class="navigation__link navigation__link--search"
-            aria-label="Press to begin searching this site"
-            href="{{ item.url }}"
-            {{ helpers.getLinkActiveState(item.url, page.url) | safe }}>
-            {% include "../../images/icons/" + (item.icon) + ".svg" ignore missing %}
           </a>
         </li>
       {% endif %}

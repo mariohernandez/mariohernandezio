@@ -13,5 +13,13 @@
       </a>
     </div>
     {% include "partials/nav.html" %}
+    {# Search is the last navigation item. It lives outside the nav so it is always visible on mobile. #}
+    {% set searchItem = navigation.items | last %}
+    <a class="header__search"
+      aria-label="Press to begin searching this site"
+      href="{{ searchItem.url }}"
+      {{ helpers.getLinkActiveState(searchItem.url, page.url) | safe }}>
+      {% include "../../images/icons/" + (searchItem.icon) + ".svg" ignore missing %}
+    </a>
   </div>
 </header>
