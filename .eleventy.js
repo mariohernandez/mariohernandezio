@@ -6,6 +6,8 @@
 // DEPENDENCIES & UTILITIES
 // =============================================================================
 
+const { execFileSync } = require('node:child_process');
+
 // Core Eleventy plugins
 const { eleventyImageTransformPlugin } = require("@11ty/eleventy-img");
 const { rssPlugin } = require('@11ty/eleventy-plugin-rss');
@@ -122,7 +124,11 @@ module.exports = function(eleventyConfig) {
   // Image processing
   eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
     formats: ["webp"],
-    widths: ["auto"]
+    widths: ["auto"],
+    // Lazy load by default. Above-the-fold images opt out with loading="eager".
+    htmlOptions: {
+      imgAttributes: { loading: "lazy" }
+    }
   });
 
   // Syntax highlighting for code blocks
@@ -173,8 +179,8 @@ module.exports = function(eleventyConfig) {
     const slug = parts[parts.length - 1];
 
     return `<p class="codepen" data-height="${height}" data-default-tab="result" data-slug-hash="${slug}" data-user="${user}" data-preview="true">
-    <span>See the Pen <a href="${url}">by Mario Hernandez (<a href="https://codepen.io/mariohernandez">@mariohernandez</a>)
-    View on CodePen</a><a href="https://codepen.io">CodePen</a>.</span></p>
+    <span>See the Pen <a href="${url}">by Mario Hernandez</a> (<a href="https://codepen.io/mariohernandez">@mariohernandez</a>)
+    on <a href="https://codepen.io">CodePen</a>.</span></p>
     <script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>`;
   });
 
@@ -190,6 +196,36 @@ module.exports = function(eleventyConfig) {
     } catch (err) {
       console.error("Terser error: ", err);
       callback(null, code); // Fail gracefully
+    }
+  });
+
+  // ===========================================================================
+  // LOCAL SEARCH
+  // `npm start` clears dist, so build the Pagefind index after the first build.
+  // Production builds its own index in the `production` npm script.
+  // ===========================================================================
+  let searchIndexed = false;
+  eleventyConfig.on('eleventy.after', ({ directories, runMode }) => {
+    if (runMode !== 'serve' || searchIndexed) {
+      return;
+    }
+    searchIndexed = true;
+    try {
+      execFileSync('npx', ['-y', 'pagefind', '--site', directories.output], {
+        stdio: ['ignore', 'ignore', 'inherit'],
+      });
+    } catch (err) {
+      console.error('Pagefind indexing failed, local search is unavailable:', err.message);
+    }
+  });
+
+  // ===========================================================================
+  // DRAFTS
+  // Posts with `draft: true` are built locally but skipped in production.
+  // ===========================================================================
+  eleventyConfig.addPreprocessor("drafts", "*", (data) => {
+    if (data.draft && isProduction) {
+      return false;
     }
   });
 

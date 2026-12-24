@@ -1,8 +1,8 @@
 <a class="button button--skip-link" href="#main-content">Skip to content</a>
-<header role="banner" class="header">
+<header class="header">
   <div class="header__inner">
     <div class="header__logo">
-      <button class="mobile-nav-toggle" aria-expanded="false" aria-label="Open menu">
+      <button type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Menu">
         {# Hamburger and Close svg icons for mobile nav. #}
         {% include '../../images/icons/hamburger.svg' %}
         {% include '../../images/icons/close.svg' %}
@@ -13,5 +13,13 @@
       </a>
     </div>
     {% include "partials/nav.html" %}
+    {# Search is the last navigation item. It lives outside the nav so it is always visible on mobile. #}
+    {% set searchItem = navigation.items | last %}
+    <a class="header__search"
+      aria-label="Press to begin searching this site"
+      href="{{ searchItem.url }}"
+      {{ helpers.getLinkActiveState(searchItem.url, page.url) | safe }}>
+      {% include "../../images/icons/" + (searchItem.icon) + ".svg" ignore missing %}
+    </a>
   </div>
 </header>

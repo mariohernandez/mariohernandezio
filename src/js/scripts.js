@@ -16,12 +16,7 @@
     const isOpen = siteHeader.classList.toggle('nav-is-open');
 
     // Set aria-expanded attribute based on navigation state for accessibility
-    const expanded = isOpen ? 'true' : 'false';
-    navToggle.setAttribute('aria-expanded', expanded);
-
-    // Update aria-label for screen readers (changes button text description)
-    const label = isOpen ? 'Close menu' : 'Open menu';
-    navToggle.setAttribute('aria-label', label);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
   };
 
   // Add click event listener to toggle button
@@ -33,6 +28,8 @@
     if (e.key === 'Escape' && siteHeader.classList.contains('nav-is-open')) {
       // Close the navigation using the same toggle function
       toggleNav();
+      // The menu is hidden once closed, so return focus to its toggle button
+      navToggle.focus();
     }
   });
 })();
@@ -68,13 +65,9 @@
     // Get anchor element's position relative to viewport
     const rect = anchor.getBoundingClientRect();
 
-    // Calculate scroll offsets (with fallbacks for older browsers)
-    const scrollX = window.scrollX || window.pageXOffset;
-    const scrollY = window.scrollY || window.pageYOffset;
-
     // Position tooltip centered above the anchor (40px offset)
-    tip.style.left = `${rect.left + scrollX + rect.width / 2}px`;
-    tip.style.top = `${rect.top + scrollY - 40}px`;
+    tip.style.left = `${rect.left + window.scrollX + rect.width / 2}px`;
+    tip.style.top = `${rect.top + window.scrollY - 40}px`;
 
     // Show the tooltip by adding 'show' class
     tip.classList.add('show');

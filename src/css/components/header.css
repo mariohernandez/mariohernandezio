@@ -34,3 +34,27 @@
     z-index: initial;
   }
 }
+
+/* On mobile the search link sits in the header bar, opposite the menu toggle.
+On tablet and beyond it follows the navigation links. */
+.header__search {
+  align-items: center;
+  color: var(--white);
+  display: flex;
+  inset-block: 0;
+  inset-inline-end: 0;
+  padding: var(--size-10) var(--size-20);
+  position: absolute;
+  z-index: var(--low);
+
+  svg {
+    block-size: var(--size-24);
+    inline-size: var(--size-24);
+  }
+
+  @media (width >= 48rem) {
+    color: var(--gray-darker);
+    position: static;
+    z-index: initial;
+  }
+}
