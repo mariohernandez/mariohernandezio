@@ -305,7 +305,7 @@ Parameters:
 
 ### Development Build Flow
 
-1. User runs `npm start` - `dist/` is cleared, CSS is compiled once, and Eleventy dev server starts
+1. User runs `npm start` - `dist/` is cleared, CSS is compiled once, Eleventy dev server starts, and the search index is built
 2. User runs `npm run watch:css` (separate terminal) - PostCSS watches CSS
 3. CSS changes → PostCSS compilation → auto-reload
 4. Template/content changes → Eleventy rebuild → auto-reload

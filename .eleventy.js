@@ -6,6 +6,8 @@
 // DEPENDENCIES & UTILITIES
 // =============================================================================
 
+const { execFileSync } = require('node:child_process');
+
 // Core Eleventy plugins
 const { eleventyImageTransformPlugin } = require("@11ty/eleventy-img");
 const { rssPlugin } = require('@11ty/eleventy-plugin-rss');
@@ -194,6 +196,26 @@ module.exports = function(eleventyConfig) {
     } catch (err) {
       console.error("Terser error: ", err);
       callback(null, code); // Fail gracefully
+    }
+  });
+
+  // ===========================================================================
+  // LOCAL SEARCH
+  // `npm start` clears dist, so build the Pagefind index after the first build.
+  // Production builds its own index in the `production` npm script.
+  // ===========================================================================
+  let searchIndexed = false;
+  eleventyConfig.on('eleventy.after', ({ directories, runMode }) => {
+    if (runMode !== 'serve' || searchIndexed) {
+      return;
+    }
+    searchIndexed = true;
+    try {
+      execFileSync('npx', ['-y', 'pagefind', '--site', directories.output], {
+        stdio: ['ignore', 'ignore', 'inherit'],
+      });
+    } catch (err) {
+      console.error('Pagefind indexing failed, local search is unavailable:', err.message);
     }
   });
 
