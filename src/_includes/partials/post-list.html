@@ -9,7 +9,7 @@
       <li class="blog__item">
         <article class="blog__article">
           <p class="blog__date">
-            <time datetime="{{ item.date | dateFilter }}">{{ item.date | dateFilter }}</time>
+            <time datetime="{{ item.date | w3DateFilter }}">{{ item.date | dateFilter }}</time>
           </p>
           <header class="blog__header">
             <h2 class="blog__title">

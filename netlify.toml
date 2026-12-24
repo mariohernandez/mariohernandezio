@@ -23,6 +23,37 @@
   to = "/blog/responsive-images-in-drupal-a-series"
   status = 301
 
+# Drafts and removed posts that used to be public.
+[[redirects]]
+  from = "/blog/adding-social-share-links-to-gatsby"
+  to = "/blog"
+  status = 301
+
+[[redirects]]
+  from = "/blog/how-to-build-a-card-component"
+  to = "/blog"
+  status = 301
+
+[[redirects]]
+  from = "/blog/our-best-training-yet"
+  to = "/blog"
+  status = 301
+
+[[redirects]]
+  from = "/blog/running-a-training-workshop"
+  to = "/blog"
+  status = 301
+
+[[redirects]]
+  from = "/blog/single-directory-components-and-storybook"
+  to = "/blog"
+  status = 301
+
+[[redirects]]
+  from = "/blog/time-to-get-off-your-sass"
+  to = "/blog"
+  status = 301
+
 # [[plugins]]
 #   package = "@netlify/plugin-a11y"
 #   [plugins.inputs]

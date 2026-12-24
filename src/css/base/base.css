@@ -111,8 +111,8 @@ pre[class*="language-"] {
   margin-block-start: var(--size-30);
 }
 
-code .highlight-line:before {
-  -webkit-user-select: none;
+code .highlight-line::before {
+  user-select: none;
   border-right: 1px solid #404040;
   color: #858585;
   content: counter(lineNumber);

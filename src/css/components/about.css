@@ -62,7 +62,7 @@
   @media (width >= 63rem) {
     display: grid;
     grid-template-columns: auto var(--size-360);
-    grid-gap: var(--size-50);
+    gap: var(--size-50);
     margin: 0 auto var(--size-80);
   }
 }

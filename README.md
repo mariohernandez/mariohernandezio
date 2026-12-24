@@ -100,7 +100,7 @@ npm install
 ### Development
 
 ```bash
-# Start Eleventy dev server with hot reload
+# Clear dist/, compile CSS, and start Eleventy dev server with hot reload
 npm start
 
 # In a separate terminal, watch and compile CSS changes
@@ -114,6 +114,9 @@ The dev server will start at `http://localhost:8080` with live reloading enabled
 ### Build Commands
 
 ```bash
+# Delete the dist/ folder (runs automatically before npm start)
+npm run clean
+
 # Compile CSS once
 npm run compile:css
 
@@ -302,7 +305,7 @@ Parameters:
 
 ### Development Build Flow
 
-1. User runs `npm start` - Eleventy dev server starts
+1. User runs `npm start` - `dist/` is cleared, CSS is compiled once, and Eleventy dev server starts
 2. User runs `npm run watch:css` (separate terminal) - PostCSS watches CSS
 3. CSS changes → PostCSS compilation → auto-reload
 4. Template/content changes → Eleventy rebuild → auto-reload

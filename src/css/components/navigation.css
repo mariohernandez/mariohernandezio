@@ -7,12 +7,17 @@
   left: calc(var(--size-220) * -1);
   padding: var(--size-20);
   position: absolute;
-  transition: left 0.3s ease;
+  transition:
+    left 0.3s ease,
+    visibility 0.3s;
   top: calc(var(--size-56) - 2px);
+  /* Keeps links out of the tab order while the mobile menu is closed. */
+  visibility: hidden;
   z-index: var(--lowest);
 
   .nav-is-open & {
     left: 0;
+    visibility: visible;
   }
 
   @media (width >= 48rem) {
@@ -21,6 +26,7 @@
     padding: 0;
     position: static;
     inline-size: initial;
+    visibility: visible;
     z-index: initial;
   }
 }
@@ -92,7 +98,7 @@
           color: var(--purple);
 
           /* Adds bottom border to hover and active links. */
-          &:after {
+          &::after {
             border-block-end: var(--size-4) solid var(--purple);
             bottom: var(--size-10);
             content: "";
