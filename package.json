@@ -11,7 +11,7 @@
     "prestart": "npm run clean && npm run compile:css",
     "start": "npx eleventy --serve",
     "search": "npx -y pagefind --site dist --serve",
-    "production": "NODE_ENV=production postcss src/css/styles.css --dir dist/css && NODE_ENV=production npx eleventy && NODE_ENV=production npx -y pagefind --site dist",
+    "production": "npm run clean && NODE_ENV=production postcss src/css/styles.css --dir dist/css && NODE_ENV=production npx eleventy && NODE_ENV=production npx -y pagefind --site dist",
     "watch:css": "postcss src/css/styles.css --dir dist/css -w",
     "compile:css": "postcss src/css/styles.css --dir dist/css",
     "lint": "npx biome check"
