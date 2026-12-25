@@ -8,7 +8,11 @@ eleventyExcludeFromCollections: true
   {% if item.url %}
   <url>
     <loc>{{ site.url }}{{ item.url }}</loc>
-    <lastmod>{{ item.date }}</lastmod>
+    {# Undated pages fall back to file creation time, which is just the build
+      time on Netlify, so only output lastmod when a date was authored. #}
+    {%- if item.data.date %}
+    <lastmod>{{ item.data.date | w3DateFilter }}</lastmod>
+    {%- endif %}
     <changefreq>{{ item.data.sitemapChangefreq | default("monthly") }}</changefreq>
     <priority>{{ item.data.sitemapPriority | default(0.8) }}</priority>
   </url>

@@ -4,7 +4,7 @@
       <header>
         <h1>{{ about.heading }}</h1>
       </header>
-      <p>{{ about.bio }}</p>
+      <p>{{ about.bio | mdInline | safe }}</p>
       <a href="#" class="button">Read my blog</a>
     </div>
     <div class="about__media" aria-hidden="true"> {# Hides this contaiiner and image from screen readers. #}

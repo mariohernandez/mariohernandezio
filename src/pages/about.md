@@ -11,6 +11,8 @@ about:
   alt2: Mario punching video game's blocks
 ---
 
-First off, thanks for visiting my blog.  I hope you find the content engaging and most of all helpful as you tackle your web project.
+Thanks for visiting my blog. I hope you find the content engaging and, above all, useful as you work on your own web projects.
 
-I am Mario Hernandez, a passionate Software Engineer with over 15 years of experience.  I specialize on building [Drupal](https://drupal.org) websites and leading teams to build great user experiences. Another of my passions is training teams of all sizes on all things Front-end and Drupal.  I travel across the country to speak and run training workshops at various Open Source events such as Drupal Cons, Drupal Camps and others. As you can see I also like to write about all the cool stuff I am working on or learning about.
+I’m Mario Hernandez, a front-end software engineer with more than 15 years of experience building large-scale [Drupal](https://drupal.org) websites. I specialize in design systems and component-driven development, using modern CSS, HTML, and JavaScript to create consistent, accessible experiences across Drupal brands and themes.
+
+I enjoy sharing what I learn through writing and training, with a focus on practical techniques, development workflows, and the tools I use to solve real-world front-end challenges.

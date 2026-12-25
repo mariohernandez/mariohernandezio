@@ -50,7 +50,7 @@
   }
 
   /* Drop cap styles. */
-  > p:first-child:first-letter {
+  > p:first-child::first-letter {
     color: var(--purple);
     float: left;
     font-family: var(--font-secondary);
@@ -111,7 +111,7 @@ a.heading-anchor {
     block-size: 20px;
     color: var(--gray-dark);
     cursor: pointer;
-    content: '#';
+    content: "#";
     display: inline-block;
     inline-size: 20px;
     margin-inline-start: 8px;

@@ -7,12 +7,17 @@
   left: calc(var(--size-220) * -1);
   padding: var(--size-20);
   position: absolute;
-  transition: left 0.3s ease;
+  transition:
+    left 0.3s ease,
+    visibility 0.3s;
   top: calc(var(--size-56) - 2px);
+  /* Keeps links out of the tab order while the mobile menu is closed. */
+  visibility: hidden;
   z-index: var(--lowest);
 
   .nav-is-open & {
     left: 0;
+    visibility: visible;
   }
 
   @media (width >= 48rem) {
@@ -21,6 +26,8 @@
     padding: 0;
     position: static;
     inline-size: initial;
+    margin-inline-start: auto;
+    visibility: visible;
     z-index: initial;
   }
 }
@@ -40,18 +47,8 @@
 
 .navigation__item {
   @media (width >= 48rem) {
-    /* Hides icon from all links except the search link. */
-    &:not(.navigation__item--search) {
-      svg {
-        display: none;
-      }
-    }
-
-    /* Hides text from the search link. */
-    .navigation__link--search {
-      > span {
-        display: none;
-      }
+    svg {
+      display: none;
     }
   }
 
@@ -78,29 +75,20 @@
       position: relative;
       transition: none;
 
-      /* Increase size of search icon on larger devices. */
-      svg {
-        block-size: var(--size-24);
-        inline-size: var(--size-24);
-      }
+      &[data-state="active"],
+      &[aria-current="page"],
+      &:hover {
+        color: var(--purple);
 
-      &:not(.navigation__link--search) {
-        /* Excludes border in search button. */
-        &[data-state="active"],
-        &[aria-current="page"],
-        &:hover {
-          color: var(--purple);
-
-          /* Adds bottom border to hover and active links. */
-          &:after {
-            border-block-end: var(--size-4) solid var(--purple);
-            bottom: var(--size-10);
-            content: "";
-            display: block;
-            left: var(--size-18);
-            position: absolute;
-            right: var(--size-18);
-          }
+        /* Adds bottom border to hover and active links. */
+        &::after {
+          border-block-end: var(--size-4) solid var(--purple);
+          bottom: var(--size-10);
+          content: "";
+          display: block;
+          left: var(--size-18);
+          position: absolute;
+          right: var(--size-18);
         }
       }
     }

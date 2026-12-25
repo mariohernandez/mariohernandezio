@@ -102,7 +102,7 @@
   }
 }
 
-@media (min-width: 800px) {
+@media (width >= 800px) {
   .not-found__curved-container--content {
     padding-block-start: 0;
   }
