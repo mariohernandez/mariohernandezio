@@ -237,8 +237,8 @@ module.exports = function(eleventyConfig) {
     eleventyConfig.addTransform("htmlmin", async function(content, outputPath) {
       // Only minify HTML output
       if (outputPath && outputPath.endsWith(".html")) {
-        // html-minifier-next v9+ is ESM-only, so load it via dynamic import.
-        const { minify } = await import("html-minifier-next");
+        // html-minifier v5+ is ESM-only, so load it via dynamic import.
+        const { minify } = await import("html-minifier");
         let minified = await minify(content, {
           useShortDoctype: true,
           removeComments: true,
