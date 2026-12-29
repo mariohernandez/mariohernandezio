@@ -1,11 +1,11 @@
 ---
-date: "2027-1-4"
+date: "2027-01-04"
 tags: ['CSS', 'CSS custom properties']
 title: "CSS token architecture"
 subtitle: "Multi-Brand Theming with CSS Custom Properties"
 eleventyExcludeFromCollections: true
 featured: true
-draft: false
+draft: true
 featuredImage: "/images/frames.webp"
 featuredImageAlt: "Four black wall arts on brown wall"
 imageThumb: "/images/thumbs/frames.webp"
