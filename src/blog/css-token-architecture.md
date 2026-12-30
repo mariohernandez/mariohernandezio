@@ -15,10 +15,9 @@ summary: "Architecting an scalable CSS token system that does all the heavy lift
 ---
 The continuous evolution of CSS in recent years has open all kinds of posibilities for building front-end interfaces that previously required a preprocessor such as Sass, Less, and others.
 
-But modern CSS alone is not an automatic solution to solve today's web development demands. For example, supporting multiple brands in a single codebase is one of the fastest ways for CSS to get out of hand, modern or not. In the past, handling different brand identities usually meant maintaining separate stylesheets, writing messy override classes, or doing gymnastics with Sass variables.
-Thankfully, native CSS gives us a much better way to handle this: CSS custom properties.
+But modern CSS alone is not an automatic solution to solve today's web development demands. For example, supporting multiple brands in a single codebase is one of the fastest ways for CSS to get out of hand, modern or not. In the past, handling different brand identities usually meant maintaining separate stylesheets, writing messy override classes, or doing gymnastics with Sass variables. Thankfully, native CSS gives us a much better way to handle this: CSS custom properties.
 
-Before we jump into how we'll use them to run a multi-brand setup, let’s do a term definition. Depending on who you ask on the team, you’ll hear these called CSS custom properties, CSS variables, or CSS tokens. Most of the time, we’re talking about the exact same line of code, so it really doesn't matter which name you use in casual conversation. Still, knowing the slight differences makes it way easier to talk about how our styling system actually works:
+Before we jump into how we'll use CSS custom properties to run a multi-brand setup, let’s do a quick review of the different names used for custom properties and when it makes sense to use one name over the other. Depending on who you ask on the team, you’ll hear these called CSS custom properties, CSS variables, or CSS tokens. Most of the time, we’re talking about the exact same line of code, so it really doesn't matter which name you use in casual conversation. Still, knowing the slight differences makes it way easier to talk about how our styling system actually works:
 
 • **CSS Custom Properties** is the official, by-the-book W3C name. Unlike Sass variables that disappear when your code compiles, custom properties are real CSS properties. They live in the browser, cascade down the DOM, and can be updated on the fly.
 • **CSS Variables** is just the casual nickname developers use because they act like variables (--brand-primary: #0055ff;). Under the hood, they are the exact same thing as custom properties.
@@ -32,9 +31,11 @@ Building an effective and scalable system of any kind requires specific rules or
 
 In the case of a multi-brand Drupal theme that is managed entirely by CSS custom properties, we also need patterns in how brand colors are named and categorized. These patterns is what makes brand context switching seamless and smooth.
 
-For the purpose of this post, we are going to use a color palette that is shared by two brands and we will later add a third brand with an entirely new palette.
+For the purpose of this series, we are going to use a color palette that is shared by two brands and we will later add a third one with an entirely new palette.
 
-Our palette is broken down in primary, accents, and neutral/gray colors. Each group is made up of four colors. This is one of those patterns I was referring to, groups of colors with the same number of items. This will allow us to define a naming system that can be applied to current and new brands.
+Our palette is broken down in **primary**, **accents**, and **neutral/gray** colors. Each group is made up of four colors. This is one of those patterns I was referring to, groups of colors with the same number of items. This will allow us to define a naming system that can be applied to current and new brands.
+
+ADD IMG HERE.
 
 ## A multi-tier architecture
 
@@ -43,44 +44,41 @@ The multi-tier system is more of a guideline rather than a hard rule. Depending 
 
 ### Tier 1: Primitive tokens
 
-Primitive tokens are the lowest level tokens in the pipeline and are never directly accessed in the theming process. Primitive tokens don't have a role or specific rules attached to them. However, starting with a good naming convention can simplify how future colors or brands are integrated into the system.
+Primitive tokens are the raw brand palette in any color format (HEX, HSL, RGB, OKLCH, etc.), for simplicity, we'll use HEX. They have no role nor meaning - just the colors our brand owns.
 
-The examples below show primitive tokens as the first tier of our system and grouped as described earlier.
-
-**Primary**
+Starting with a good naming convention can simplify how future colors or brands are integrated into the system.
 
 ```css
---blue-100: #D9E8F8;
---blue-300: #0F7AD9;
---blue-500: #0C5FA9;
---blue-700: #073762;
+:root {
+  /* Primary. */
+  --blue-100: #D9E8F8;
+  --blue-300: #0F7AD9;
+  --blue-500: #0C5FA9;
+  --blue-700: #073762;
+
+  /* Accents. */
+  --gold-100: #FBE8BE;
+  --gold-300: #F8D27E;
+  --gold-500: #F4B529;
+  --gold-700: #DBA224;
+
+  /* Neutrals. */
+  --gray-100: #ececec;
+  --gray-300: #b4b4b4;
+  --gray-500: #696969;
+  --gray-700: #444444;
+}
 ```
 
-**Accents**
+Primitive tokens are the only kind with no `var()` in them. They are declared on `:root{...}` and never directly referenced by a component.
 
-```css
---gold-100: #FBE8BE;
---gold-300: #F8D27E;
---gold-500: #F4B529;
---gold-700: #DBA224;
-```
-
-**Neutrals**
-
-```css
---gray-100: #ececec;
---gray-300: #b4b4b4;
---gray-500: #696969;
---gray-700: #444444;
-```
-
-The tokens above use a specific naming convention that combines the natural color name followed by a numeric value which defines the shade of the color. The lower the number, the lighter the shade. The numeric value is a common convention on most design system because it creates a pattern we can rely on later on. It also makes it easier to assign names to the tokens if your palette has more than four colors per group.
+A common naming convention on most design systems is one that combines the natural color name followed by a numeric value which defines the shade of the color and a scale easy to understand and manage. The lower the number, the lighter the shade.
 
 ### Tier 2: Canonical tokens
 
 The next tier of tokens is **Canonical**. Canonical tokens, as their name suggests, provide more meaning which make it easier to be referenced by components and theme elements in general.
 
-A general rule for token tiers is that they should only reach one level up for their value. As you can see from the canonical tokens below, their values come from the primitive ones. We will try to stay true to this rule but in some cases exceptions would need to be made. More on this later.
+Also declared on `:root{...}` not a selector. They are brand facts rather than theme decisions - so a missing `data-brand` can never take the color system down with it.
 
 ```css
 :root {
@@ -101,9 +99,7 @@ A general rule for token tiers is that they should only reach one level up for t
 }
 ```
 
-The tokens above defines a new pattern that will carry all of our context switching logic. We are using four ramps on one scale: subtle soft base strong.
-
-Canonical tokens are declared on `:root`, not on a theme selector. This makes them available globally and can be accessed from anywhere during our theming process. They are brand facts rather than theme decision.
+The tokens above are using four ramps on one scale: subtle soft base strong.
 
 ### Tier 3: Semantic tokens (Shared roles)
 
