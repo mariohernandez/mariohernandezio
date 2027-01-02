@@ -16,8 +16,7 @@ featuredImageCredit: "Leonardo Yip"
 featuredImageCreditUrl: "https://unsplash.com/@yipleonardo"
 summary: "Architecting an scalable CSS token system that does all the heavy lifting for brand context switching."
 ---
-
-### Tier 3: Semantic tokens (Shared roles)
+## Tier 3: Shared role tokens
 
 Semantic tokens are also considered Shared Role tokens. Some may opt to skip the Semantic tier altogether and go straight to the next tier, Theme tokens. This decision depends on how your brands work. In our specific scenario, we are working with a single Drupal theme that is split into two "virtual themes". Both virtual themes share the same brand palette but use it differently.
 
