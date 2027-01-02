@@ -3,10 +3,7 @@ date: "2026-07-06"
 title: "Two Drupal core issues in responsive images you may be experiencing and not know it"
 subtitle: "Explaining and patching two issues in Drupal core that could affect how your responsive images render."
 slug: responsive-images-core-issues
-series:
-  slug: "responsive-images"
-  order: 8
-tags: ['responsive images', 'drupal']
+tags: ['drupal']
 draft: false
 featured: true
 featuredImage: "/images/heroes/holding-tablet.webp"
