@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="brand-a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-brand theming with native CSS: demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<!-- CodePen: paste everything from here to the closing </body> tag into the HTML panel. -->
+
+<form class="demo-controls" aria-label="Demo controls">
+  <fieldset>
+    <legend>Brand</legend>
+    <div class="segmented">
+      <label><input type="radio" name="brand" value="brand-a" checked> brand-a</label>
+      <label><input type="radio" name="brand" value="brand-b"> brand-b</label>
+      <label><input type="radio" name="brand" value="brand-c"> brand-c</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Band context</legend>
+    <div class="segmented">
+      <label><input type="radio" name="band" value="dark" checked> .theme--dark</label>
+      <label><input type="radio" name="band" value="light"> .theme--light</label>
+    </div>
+  </fieldset>
+</form>
+
+<div class="alert-bar" role="region" aria-label="Announcement">
+  <p>Registration for the spring workshop series is now open. <a href="#">Save your seat</a></p>
+</div>
+
+<header class="site-header">
+  <div class="wrapper">
+    <a class="logo" href="#"><span class="logo__mark" aria-hidden="true"></span> Placeholder Co.</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Programs</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="wrapper stack">
+      <p class="eyebrow">Same markup, same CSS</p>
+      <h1>Learn something new this season</h1>
+      <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <div class="actions">
+        <a class="btn" href="#">Browse programs</a>
+        <a class="btn btn--alt" href="#">Talk to an advisor</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plans-title">
+    <div class="wrapper stack">
+      <h2 id="plans-title">Plans at a glance</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="card__eyebrow">Starter</span>
+          <h3>Self-paced</h3>
+          <p>Work through the material on your own schedule, with lifetime access to every lesson.</p>
+          <a class="btn" href="#">Start learning</a>
+        </article>
+        <article class="card">
+          <span class="card__eyebrow">Popular</span>
+          <h3>Cohort</h3>
+          <p>Join a small group for six weeks of live sessions, feedback, and a final project.</p>
+          <a class="btn" href="#">Join a cohort</a>
+        </article>
+        <article class="card">
+          <span class="card__eyebrow">Teams</span>
+          <h3>Organization</h3>
+          <p>Bring the program to your whole team, with reporting and a dedicated contact.</p>
+          <a class="btn btn--alt" href="#">Contact sales</a>
+        </article>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table">
+          <caption>The table header and the footer always change together: they ask for the same token.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Program</th>
+              <th scope="col">Format</th>
+              <th scope="col">Length</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Foundations</td>
+              <td>Self-paced</td>
+              <td>4 weeks</td>
+              <td><span class="badge badge--success">Open</span></td>
+            </tr>
+            <tr>
+              <td>Intermediate studio</td>
+              <td>Cohort</td>
+              <td>6 weeks</td>
+              <td><span class="badge badge--success">Open</span></td>
+            </tr>
+            <tr>
+              <td>Advanced practice</td>
+              <td>Cohort</td>
+              <td>8 weeks</td>
+              <td><span class="badge badge--error">Full</span></td>
+            </tr>
+            <tr>
+              <td>Team workshop</td>
+              <td>On site</td>
+              <td>2 days</td>
+              <td><span class="badge badge--success">Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme--dark" data-band aria-labelledby="band-title">
+    <div class="wrapper stack">
+      <p class="eyebrow">A band with its own context</p>
+      <h2 id="band-title">Built for every kind of learner</h2>
+      <p class="lede">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. <a href="#">Read the stories</a>.</p>
+      <div class="actions">
+        <a class="btn" href="#">See outcomes</a>
+        <a class="btn btn--alt" href="#">Meet the instructors</a>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="card__eyebrow">Follows the band</span>
+          <h3>A card in the band</h3>
+          <p>No context class here. This card inherits whatever the band says, so it flips when the band flips.</p>
+          <a class="btn" href="#">Learn more</a>
+        </article>
+        <article class="card theme--light">
+          <span class="card__eyebrow">Light island</span>
+          <h3>A card with .theme--light</h3>
+          <p>This card restores every token the dark band re-points, focus ring included. Tab to its button to check.</p>
+          <a class="btn" href="#">Learn more</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="trace-title">
+    <div class="wrapper stack">
+      <h2 id="trace-title">Following one color through the stack</h2>
+      <p class="lede">The table header's background, traced from the component rule down to a raw value. Switch brands and watch which hop changes.</p>
+      <ol class="trace__list">
+        <li><code>thead th { background-color: var(--theme-table-thead-bg); }</code><span class="trace__tier">Component</span></li>
+        <li><code>--theme-table-thead-bg: var(--theme-primary-lead);</code><span class="trace__tier">Semantic</span></li>
+        <li><code>--theme-primary-lead: var(--color-primary-strong);</code><span class="trace__tier">Semantic</span></li>
+        <li class="trace__switch"><code>--color-primary-strong: var(<span data-trace-primitive>--blue-900</span>);</code><span class="trace__tier">Canonical<br>(the brand switch)</span></li>
+        <li><code><span class="trace__swatch" aria-hidden="true"></span><span data-trace-primitive>--blue-900</span>: <span data-trace-hex>#003b5c</span>;</code><span class="trace__tier">Primitive</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrapper footer-grid">
+    <p><strong>Placeholder Co.</strong> · <span data-brand-label>brand-a</span></p>
+    <p><a href="#">Privacy</a> · <a href="#">Accessibility</a> · <a href="#">Contact</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
